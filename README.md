@@ -28,6 +28,84 @@ move back and forth between steps.
 | 5    | **Proposal** (`/proposal`)    | Shows the proposal as pending until it is reviewed. **Simulate completed review** reveals the reviewed proposal: total, final design, itemised scope, services and exclusions, duration, warranty and payment milestones. Then **Approve**, **Request a change** or **Speak to an expert**.                                                 |
 | 6    | **Timeline** (`/timeline`)    | Nine milestones from design approval to handover, each with a status (Completed, In progress, Upcoming) and an estimated date once approved. Expand a milestone for details.                                                                                                                                                                |
 
+## Walkthrough
+
+### Step 1 · Start with a photo
+
+The landing page leads with one action: explore the sample kitchen. A before/after
+slider shows what a redesign looks like. No measurements are needed to start.
+
+![Home: Your kitchen, reimagined](docs/screenshots/01-home.jpg)
+
+Optional preferences (kitchen layout, budget, style, storage needs) stay compact and can
+be skipped. The budget chosen here decides which package is recommended later.
+
+![Photo step with optional preferences](docs/screenshots/02-preferences.jpg)
+
+### Step 2 · Design studio
+
+Pick materials for cabinets, countertop, backsplash and handles. The estimate in the
+bottom bar recalculates on every click and says what changed, here
+`▲ +₹9,000 · Matte black profile`. The picture waits until you press **Update preview**.
+
+![Studio after choosing new materials](docs/screenshots/03-studio-choose-materials.jpg)
+
+**Update preview** shows the same kitchen, same layout, in exactly the chosen materials:
+oak cabinets, black granite, sage tile and black handles. Drag the ↔ handle to compare
+with the original. The swatches in the corner confirm what is shown.
+
+![Preview updated to the chosen materials](docs/screenshots/04-studio-updated-preview.jpg)
+
+Four curated styles sit above expandable material sections. Each swatch shows its price
+impact (Included, +₹38,000, Premium) and the selected one is ticked.
+
+![Styles and material swatches with price impact](docs/screenshots/05-studio-swatches.jpg)
+
+**Compare styles** puts two or three styles side by side with their price ranges,
+without leaving the studio.
+
+![Compare styles side by side](docs/screenshots/06-compare-styles.jpg)
+
+### Step 3 · Pricing and packages
+
+Three illustrative packages with a price range, highlights and exclusions. The
+recommended one is marked subtly; only the selected package turns black.
+**View cost breakdown** itemises every line, and the lines add up to the mid-point
+estimate.
+
+![Pricing packages and cost breakdown](docs/screenshots/07-pricing.jpg)
+
+### Step 4 · Confirm your kitchen
+
+Choose **Arrange a site measurement** or **Enter dimensions**. The booking asks for
+name, mobile number, optional email, full site address, preferred date and a time window,
+and checks each field.
+
+![Site measurement booking form](docs/screenshots/08-confirm-booking.jpg)
+
+After submitting, the status reads _Awaiting Livspace review_ with a summary of the
+booking and the chosen design. The price stays an estimate until the review is done.
+
+![Awaiting Livspace review](docs/screenshots/09-awaiting-review.jpg)
+
+### Step 5 · Reviewed proposal
+
+The proposal is shown as pending until it is reviewed; in the prototype,
+**Simulate completed review** stands in for a Livspace expert. The reviewed proposal
+leads with the final design and total, with scope, services, duration, warranty and
+payment milestones in expandable sections. Approve it, request a change or ask an expert
+to call.
+
+![Reviewed proposal](docs/screenshots/10-proposal.jpg)
+
+### Step 6 · Project timeline
+
+After approval, nine milestones run from design approval to handover, each with a
+status and an estimated date, and the overall completion date at the top. Expand any
+milestone for details.
+
+![Project timeline](docs/screenshots/11-timeline.jpg)
+
 ### Live pricing
 
 Every material or style change recalculates the estimate straight away. The studio's
