@@ -28,9 +28,22 @@ import { estimate, type Dimensions, type Estimate } from "./pricing";
 import { renderKitchen } from "./visualise.functions";
 
 export type Photo = { id: string; url: string; name: string };
+/** Contact and address details for a site measurement visit. */
+export type SiteVisit = {
+  name: string;
+  phone: string;
+  email: string;
+  flat: string;
+  street: string;
+  landmark: string;
+  city: string;
+  pincode: string;
+  /** yyyy-mm-dd */
+  date: string;
+  window: string;
+};
 export type Measurement =
-  | { method: "site"; slot: string; pincode: string; phone: string }
-  | { method: "dimensions"; dimensions: Dimensions };
+  { method: "site"; visit: SiteVisit } | { method: "dimensions"; dimensions: Dimensions };
 
 export type ProjectState = {
   photos: Photo[];

@@ -14,7 +14,8 @@ import { Button } from "@/components/ui/button";
 import { CATEGORIES, STYLES, type StyleId } from "@/lib/catalogue";
 import { LIVE_REDESIGN } from "@/lib/features";
 import { pageHead } from "@/lib/head";
-import { estimate, findOption, formatRange, priceImpact } from "@/lib/pricing";
+import { estimate, findOption, formatInr, formatRange, priceImpact } from "@/lib/pricing";
+import type { Materials } from "@/lib/catalogue";
 import { useProject } from "@/lib/project-store";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +42,20 @@ function Studio() {
     renderProblem: problem,
   } = useProject();
   const [comparing, setComparing] = useState(false);
+  /** Last price change caused by a click, shown next to the estimate so the effect is visible. */
+  const [priceChange, setPriceChange] = useState<{
+    id: number;
+    delta: number;
+    what: string;
+  } | null>(null);
+
+  function notePriceChange(next: Materials, what: string) {
+    const dimensions =
+      state.measurement?.method === "dimensions" ? state.measurement.dimensions : null;
+    const after = estimate({ materials: next, layout: state.layout, dimensions }).total;
+    if (after === null || current.total === null) return setPriceChange(null);
+    setPriceChange((p) => ({ id: (p?.id ?? 0) + 1, delta: after - current.total!, what }));
+  }
   const [compare, setCompare] = useState<StyleId[]>([]);
 
   const style = STYLES.find((s) => s.id === state.styleId) ?? STYLES[0];
@@ -107,6 +122,7 @@ function Studio() {
                       variant={active ? "secondary" : "default"}
                       className="w-full"
                       onClick={() => {
+                        notePriceChange(s.materials, `${s.name} style`);
                         setStyle(id);
                         setComparing(false);
                         redesignSoon();
@@ -213,6 +229,7 @@ function Studio() {
               aria-pressed={selected}
               onClick={() => {
                 if (comparing) return toggleCompare(s.id);
+                notePriceChange(s.materials, `${s.name} style`);
                 setStyle(s.id);
                 redesignSoon();
               }}
@@ -273,6 +290,10 @@ function Studio() {
                         role="radio"
                         aria-checked={selected}
                         onClick={() => {
+                          notePriceChange(
+                            { ...state.materials, [category.id]: option.id },
+                            option.name,
+                          );
                           setMaterial(category.id, option.id);
                           redesignSoon();
                         }}
@@ -326,6 +347,26 @@ function Studio() {
               data-testid="estimate-range"
             >
               {formatRange(current)}
+            </p>
+            <p aria-live="polite" className="min-h-4 text-xs">
+              {priceChange && (
+                <span
+                  key={priceChange.id}
+                  className={cn(
+                    "inline-block animate-in rounded px-1 font-medium duration-500 fade-in slide-in-from-bottom-1",
+                    priceChange.delta > 0
+                      ? "text-clay"
+                      : priceChange.delta < 0
+                        ? "text-success"
+                        : "text-muted-foreground",
+                  )}
+                >
+                  {priceChange.delta === 0
+                    ? "No price change"
+                    : `${priceChange.delta > 0 ? "▲ +" : "▼ −"}${formatInr(Math.abs(priceChange.delta))}`}{" "}
+                  · {priceChange.what}
+                </span>
+              )}
             </p>
           </div>
           <Button asChild className="h-10 shrink-0 px-4 sm:px-8">

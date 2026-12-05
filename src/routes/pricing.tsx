@@ -91,7 +91,7 @@ function Pricing() {
                 </p>
                 <Button
                   className="mt-auto w-full"
-                  variant={isSelected ? "secondary" : isRecommended ? "default" : "outline"}
+                  variant={isSelected ? "default" : "outline"}
                   aria-pressed={isSelected}
                   onClick={() => {
                     selectPackage(pkg.id);
