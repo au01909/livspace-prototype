@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { BeforeAfter } from "@/components/before-after";
 import { Button } from "@/components/ui/button";
 import { BUDGETS, LAYOUTS, SAMPLE_BEFORE, STORAGE_NEEDS, STYLES } from "@/lib/catalogue";
+import { LIVE_REDESIGN } from "@/lib/features";
 import { pageHead } from "@/lib/head";
 import { useProject, type Photo } from "@/lib/project-store";
 import { cn } from "@/lib/utils";
@@ -106,7 +107,10 @@ function Index() {
 
   const started = state.photos.length > 0 || state.usingSample;
   const errorBox = error && (
-    <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+    <p
+      role="alert"
+      className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+    >
       {error}
     </p>
   );
@@ -158,31 +162,52 @@ function Index() {
       <main className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 lg:grid-cols-[5fr_6fr] lg:py-20">
         {inputs}
         <div className="space-y-6">
-          <h1 className="text-4xl font-semibold text-balance sm:text-6xl">Your kitchen, reimagined.</h1>
+          <h1 className="text-4xl font-semibold text-balance sm:text-6xl">
+            Your kitchen, reimagined.
+          </h1>
           <p className="max-w-md text-lg text-muted-foreground">
             See what your kitchen could look like before you commit.
           </p>
-          <div className="space-y-3 pt-2">
-            <Button size="lg" className="h-12 w-full text-base sm:w-auto" onClick={() => uploadRef.current?.click()}>
-              <Upload /> Upload kitchen photo
-            </Button>
-            <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-              <button
-                type="button"
-                className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline"
-                onClick={() => cameraRef.current?.click()}
+          {LIVE_REDESIGN ? (
+            <div className="space-y-3 pt-2">
+              <Button
+                size="lg"
+                className="h-12 w-full text-base sm:w-auto"
+                onClick={() => uploadRef.current?.click()}
               >
-                <Camera className="size-4" /> Take a photo
-              </button>
-              <button
-                type="button"
-                className="underline-offset-4 hover:underline"
+                <Upload /> Upload kitchen photo
+              </Button>
+              <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline"
+                  onClick={() => cameraRef.current?.click()}
+                >
+                  <Camera className="size-4" /> Take a photo
+                </button>
+                <button
+                  type="button"
+                  className="underline-offset-4 hover:underline"
+                  onClick={() => update({ usingSample: true })}
+                >
+                  Explore a sample kitchen
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3 pt-2">
+              <Button
+                size="lg"
+                className="h-12 w-full text-base sm:w-auto"
                 onClick={() => update({ usingSample: true })}
               >
-                Explore a sample kitchen
-              </button>
+                Explore the sample kitchen
+              </Button>
+              <p className="text-sm text-muted-foreground">
+                This prototype uses a sample kitchen photo.
+              </p>
             </div>
-          </div>
+          )}
           {errorBox}
           <p className="text-sm text-muted-foreground">No measurements needed to start.</p>
         </div>
@@ -198,12 +223,14 @@ function Index() {
           </figcaption>
         </figure>
         <ol className="grid gap-6 border-t pt-8 sm:grid-cols-3 lg:col-span-2">
-          {["Visualise your kitchen.", "Understand the cost.", "Know what happens next."].map((line, i) => (
-            <li key={line} className="flex items-baseline gap-3">
-              <span className="text-sm text-clay tabular-nums">0{i + 1}</span>
-              <span className="text-lg font-medium">{line}</span>
-            </li>
-          ))}
+          {["Visualise your kitchen.", "Understand the cost.", "Know what happens next."].map(
+            (line, i) => (
+              <li key={line} className="flex items-baseline gap-3">
+                <span className="text-sm text-clay tabular-nums">0{i + 1}</span>
+                <span className="text-lg font-medium">{line}</span>
+              </li>
+            ),
+          )}
         </ol>
       </main>
     );
@@ -215,7 +242,7 @@ function Index() {
       <div className="space-y-1">
         <h1 className="text-3xl font-semibold">Your kitchen</h1>
         <p className="text-muted-foreground">
-          {state.usingSample && state.photos.length === 0
+          {!LIVE_REDESIGN || (state.usingSample && state.photos.length === 0)
             ? "You're exploring our sample kitchen."
             : "Looks good. Add another angle if you have one."}
         </p>
@@ -224,7 +251,7 @@ function Index() {
       <div className="relative overflow-hidden rounded-xl bg-muted shadow-soft">
         <img
           src={beforeImage}
-          alt="Your kitchen photo"
+          alt={LIVE_REDESIGN ? "Your kitchen photo" : "Sample kitchen photo"}
           width={1536}
           height={1024}
           fetchPriority="high"
@@ -234,7 +261,7 @@ function Index() {
             if (main) photoFailed(main);
           }}
         />
-        <div className="absolute right-3 bottom-3 flex gap-2">
+        <div className={cn("absolute right-3 bottom-3 flex gap-2", !LIVE_REDESIGN && "hidden")}>
           <Button
             size="sm"
             variant="secondary"
@@ -245,7 +272,7 @@ function Index() {
         </div>
       </div>
 
-      {state.photos.length > 0 && (
+      {LIVE_REDESIGN && state.photos.length > 0 && (
         <ul className="flex flex-wrap gap-3">
           {state.photos.slice(1).map((photo) => (
             <li key={photo.id} className="relative">
@@ -341,7 +368,9 @@ function Index() {
                       selected={on}
                       onClick={() =>
                         update({
-                          storage: on ? state.storage.filter((n) => n !== need) : [...state.storage, need],
+                          storage: on
+                            ? state.storage.filter((n) => n !== need)
+                            : [...state.storage, need],
                         })
                       }
                     >
@@ -357,9 +386,9 @@ function Index() {
 
       <div className="space-y-3">
         <Button size="lg" className="h-12 w-full text-base" onClick={visualise}>
-          Visualise my kitchen
+          {LIVE_REDESIGN ? "Visualise my kitchen" : "Visualise this kitchen"}
         </Button>
-        {state.photos.length > 0 && (
+        {LIVE_REDESIGN && state.photos.length > 0 && (
           <p className="text-xs text-muted-foreground">
             Your photo is sent to Google Gemini to create the design concept. It usually takes 10–20
             seconds.

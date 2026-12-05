@@ -22,6 +22,7 @@ import {
   type PackageId,
   type StyleId,
 } from "./catalogue";
+import { LIVE_REDESIGN } from "./features";
 import { base64ToObjectUrl, toJpegBase64 } from "./photo";
 import { estimate, type Dimensions, type Estimate } from "./pricing";
 import { renderKitchen } from "./visualise.functions";
@@ -59,7 +60,32 @@ export type Design = {
   /** false when the picture does not match the current style and materials. */
   upToDate: boolean;
   source: "ai" | "sample";
+  /** Sample mode only: true when the sample picture shows every chosen material exactly. */
+  exact: boolean;
+  /** Sample mode only: the style whose concept picture is shown. */
+  shownStyleId: StyleId;
 };
+
+/**
+ * Sample concept that best matches the choices: most materials in common, ties go to the
+ * selected style. Used when live redesigns are off.
+ */
+export function closestSample(styleId: StyleId, materials: Materials) {
+  let best = STYLES.find((s) => s.id === styleId) ?? STYLES[0];
+  let bestScore = -1;
+  for (const s of STYLES) {
+    const score =
+      CATEGORIES.filter((c) => s.materials[c.id] === materials[c.id]).length +
+      (s.id === styleId ? 0.5 : 0);
+    if (score > bestScore) {
+      best = s;
+      bestScore = score;
+    }
+  }
+  if (!best) throw new Error("Catalogue has no styles");
+  const exact = CATEGORIES.every((c) => best.materials[c.id] === materials[c.id]);
+  return { style: best, exact };
+}
 
 const initial: ProjectState = {
   photos: [],
@@ -168,6 +194,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
   );
 
   const generate = useCallback(() => {
+    if (!LIVE_REDESIGN) return;
     const snapshot = latest.current;
     const key = renderKeyOf(snapshot);
     if (snapshot.renders[key] || showsSamplePreset(snapshot)) return;
@@ -214,7 +241,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
   }, [render]);
 
   const redesignSoon = useCallback(() => {
-    if (autoOff.current) return;
+    if (!LIVE_REDESIGN || autoOff.current) return;
     if (timer.current) clearTimeout(timer.current);
     // Runs after React has applied the click's selection, and folds quick successive clicks into one request.
     timer.current = setTimeout(() => {
@@ -231,14 +258,24 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       !!style && CATEGORIES.every((c) => style.materials[c.id] === state.materials[c.id]);
     const exact = state.renders[renderKey];
     const stale = state.lastRender?.sourceId === sourceId ? state.lastRender.url : null;
+    const base = { exact: true, shownStyleId: state.styleId };
     let design: Design;
-    if (exact) design = { image: exact, upToDate: true, source: "ai" };
+    if (!LIVE_REDESIGN) {
+      const closest = closestSample(state.styleId, state.materials);
+      design = {
+        image: closest.style.image,
+        upToDate: true,
+        source: "sample",
+        exact: closest.exact,
+        shownStyleId: closest.style.id,
+      };
+    } else if (exact) design = { ...base, image: exact, upToDate: true, source: "ai" };
     else if (sourceId === "sample" && matchesPreset && style) {
-      design = { image: style.image, upToDate: true, source: "sample" };
-    } else if (stale) design = { image: stale, upToDate: false, source: "ai" };
+      design = { ...base, image: style.image, upToDate: true, source: "sample" };
+    } else if (stale) design = { ...base, image: stale, upToDate: false, source: "ai" };
     else if (sourceId === "sample") {
-      design = { image: style?.image ?? null, upToDate: false, source: "sample" };
-    } else design = { image: null, upToDate: false, source: "ai" };
+      design = { ...base, image: style?.image ?? null, upToDate: false, source: "sample" };
+    } else design = { ...base, image: null, upToDate: false, source: "ai" };
 
     const dimensions =
       state.measurement?.method === "dimensions" ? state.measurement.dimensions : null;
@@ -248,7 +285,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       setStyle,
       setMaterial,
       selectPackage,
-      beforeImage: state.photos[0]?.url ?? SAMPLE_BEFORE,
+      beforeImage: (LIVE_REDESIGN && state.photos[0]?.url) || SAMPLE_BEFORE,
       design,
       generate,
       redesignSoon,

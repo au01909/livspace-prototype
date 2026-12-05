@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, STYLES, type StyleId } from "@/lib/catalogue";
+import { LIVE_REDESIGN } from "@/lib/features";
 import { pageHead } from "@/lib/head";
 import { estimate, findOption, formatRange, priceImpact } from "@/lib/pricing";
 import { useProject } from "@/lib/project-store";
@@ -45,6 +46,7 @@ function Studio() {
   const style = STYLES.find((s) => s.id === state.styleId) ?? STYLES[0];
   if (!style) return null;
   const customised = CATEGORIES.some((c) => style.materials[c.id] !== state.materials[c.id]);
+  const shown = STYLES.find((s) => s.id === design.shownStyleId) ?? style;
 
   function startCompare() {
     const others = STYLES.filter((s) => s.id !== state.styleId).map((s) => s.id);
@@ -128,7 +130,7 @@ function Studio() {
             <BeforeAfter
               before={beforeImage}
               after={design.image ?? beforeImage}
-              afterAlt={design.image ? `${style.name} design concept` : "Your kitchen photo"}
+              afterAlt={design.image ? `${shown.name} design concept` : "Your kitchen photo"}
               priority
             />
             <div
@@ -166,15 +168,29 @@ function Studio() {
             )}
           </div>
           <figcaption className="text-xs text-muted-foreground">
-            <span className="font-medium text-foreground">{style.name}</span> ·{" "}
-            {design.image === null
-              ? "Your photo. Create a design concept to see it redesigned."
-              : design.source === "ai"
-                ? "AI design concept from your photo, not a construction-ready plan. Details may differ from the final build."
-                : "Sample design concept, not a construction-ready plan."}
-            {design.image !== null &&
-              !design.upToDate &&
-              " The picture doesn't show your latest choices yet."}
+            {LIVE_REDESIGN ? (
+              <>
+                <span className="font-medium text-foreground">{style.name}</span> ·{" "}
+                {design.image === null
+                  ? "Your photo. Create a design concept to see it redesigned."
+                  : design.source === "ai"
+                    ? "AI design concept from your photo, not a construction-ready plan. Details may differ from the final build."
+                    : "Sample design concept, not a construction-ready plan."}
+                {design.image !== null &&
+                  !design.upToDate &&
+                  " The picture doesn't show your latest choices yet."}
+              </>
+            ) : (
+              <>
+                <span className="font-medium text-foreground">
+                  {design.exact ? shown.name : `Closest sample: ${shown.name}`}
+                </span>{" "}
+                ·{" "}
+                {design.exact
+                  ? "Sample kitchen shown with your exact choices. Design concept, not a construction-ready plan."
+                  : "Sample kitchen in the finishes nearest your choices; the swatches show your exact picks. Design concept, not a construction-ready plan."}
+              </>
+            )}
           </figcaption>
           {problem && (
             <p

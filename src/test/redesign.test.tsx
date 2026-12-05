@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const render = vi.fn();
 
 vi.mock("@tanstack/react-start", () => ({ useServerFn: () => render }));
+vi.mock("@/lib/features", () => ({ LIVE_REDESIGN: true }));
 vi.mock("@/lib/visualise.functions", () => ({ renderKitchen: {} }));
 vi.mock("@/lib/photo", () => ({
   toJpegBase64: async () => "base64",
