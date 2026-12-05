@@ -68,8 +68,12 @@ export async function renderWithGemini(
   }
 
   if (!res.ok) {
-    console.error("Gemini error", res.status, (await res.text()).slice(0, 500));
-    if (res.status === 429) return { ok: false, reason: "busy" };
+    const body = await res.text();
+    console.error("Gemini error", res.status, body.slice(0, 500));
+    if (res.status === 429) {
+      // "limit: 0" means the key has no image quota at all (billing not enabled): waiting won't help.
+      return { ok: false, reason: /limit:\s*0\b/.test(body) ? "unavailable" : "busy" };
+    }
     if (res.status === 400 || res.status === 401 || res.status === 403) {
       return { ok: false, reason: "unavailable" };
     }
