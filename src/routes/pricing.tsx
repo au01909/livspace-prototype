@@ -2,7 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 
 import { BackLink, DemoNote } from "@/components/site-header";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { BUDGETS, PACKAGES, STYLES } from "@/lib/catalogue";
 import { pageHead } from "@/lib/head";
@@ -12,12 +17,15 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/pricing")({
   head: () =>
-    pageHead("Pricing and options", "Compare three kitchen packages and see a clear cost breakdown."),
+    pageHead(
+      "Pricing and options",
+      "Compare three kitchen packages and see a clear cost breakdown.",
+    ),
   component: Pricing,
 });
 
 function Pricing() {
-  const { state, selectPackage, estimate: current } = useProject();
+  const { state, selectPackage, redesignSoon, estimate: current } = useProject();
   const recommended = BUDGETS.find((b) => b.id === state.budget)?.recommends ?? "balanced";
   const selected = PACKAGES.find((p) => p.id === state.packageId);
 
@@ -37,7 +45,8 @@ function Pricing() {
           const price = estimate({
             materials: pkg.materials,
             layout: state.layout,
-            dimensions: state.measurement?.method === "dimensions" ? state.measurement.dimensions : null,
+            dimensions:
+              state.measurement?.method === "dimensions" ? state.measurement.dimensions : null,
             packageId: pkg.id,
           });
           return (
@@ -84,7 +93,10 @@ function Pricing() {
                   className="mt-auto w-full"
                   variant={isSelected ? "secondary" : isRecommended ? "default" : "outline"}
                   aria-pressed={isSelected}
-                  onClick={() => selectPackage(pkg.id)}
+                  onClick={() => {
+                    selectPackage(pkg.id);
+                    redesignSoon();
+                  }}
                 >
                   {isSelected ? (
                     <>
@@ -117,7 +129,9 @@ function Pricing() {
 
         <Accordion type="single" collapsible className="rounded-xl border bg-card px-5">
           <AccordionItem value="breakdown" className="border-b-0">
-            <AccordionTrigger className="text-base hover:no-underline">View cost breakdown</AccordionTrigger>
+            <AccordionTrigger className="text-base hover:no-underline">
+              View cost breakdown
+            </AccordionTrigger>
             <AccordionContent>
               <dl className="divide-y">
                 {current.lines.map((line) => (

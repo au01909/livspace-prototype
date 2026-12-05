@@ -4,7 +4,12 @@ import { useState } from "react";
 
 import { BeforeAfter } from "@/components/before-after";
 import { BackLink } from "@/components/site-header";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, STYLES, type StyleId } from "@/lib/catalogue";
 import { pageHead } from "@/lib/head";
@@ -14,7 +19,10 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/studio")({
   head: () =>
-    pageHead("AI Design Studio", "Try kitchen styles and materials and see how each choice changes the price."),
+    pageHead(
+      "AI Design Studio",
+      "Try kitchen styles and materials and see how each choice changes the price.",
+    ),
   component: Studio,
 });
 
@@ -27,6 +35,7 @@ function Studio() {
     estimate: current,
     design,
     generate,
+    redesignSoon,
     rendering,
     renderProblem: problem,
   } = useProject();
@@ -57,14 +66,21 @@ function Studio() {
           <BackLink to="/">Photo</BackLink>
           <h1 className="text-3xl font-semibold">Design studio</h1>
         </div>
-        <Button variant="outline" size="sm" aria-pressed={comparing} onClick={() => (comparing ? setComparing(false) : startCompare())}>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-pressed={comparing}
+          onClick={() => (comparing ? setComparing(false) : startCompare())}
+        >
           <Columns3 /> {comparing ? "Done comparing" : "Compare styles"}
         </Button>
       </div>
 
       {comparing ? (
         <section aria-label="Compare styles" className="space-y-3">
-          <div className={cn("grid gap-4", compare.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2")}>
+          <div
+            className={cn("grid gap-4", compare.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2")}
+          >
             {compare.map((id) => {
               const s = STYLES.find((x) => x.id === id);
               if (!s) return null;
@@ -92,6 +108,7 @@ function Studio() {
                       onClick={() => {
                         setStyle(id);
                         setComparing(false);
+                        redesignSoon();
                       }}
                     >
                       {active ? "Current design" : `Use ${s.name}`}
@@ -155,10 +172,15 @@ function Studio() {
               : design.source === "ai"
                 ? "AI design concept from your photo, not a construction-ready plan. Details may differ from the final build."
                 : "Sample design concept, not a construction-ready plan."}
-            {design.image !== null && !design.upToDate && " The picture doesn't show your latest choices yet."}
+            {design.image !== null &&
+              !design.upToDate &&
+              " The picture doesn't show your latest choices yet."}
           </figcaption>
           {problem && (
-            <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+            <p
+              role="alert"
+              className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+            >
               {problem === "busy"
                 ? "Our visualiser is busy right now. Please try again in a minute."
                 : problem === "unavailable"
@@ -177,10 +199,16 @@ function Studio() {
               key={s.id}
               type="button"
               aria-pressed={selected}
-              onClick={() => (comparing ? toggleCompare(s.id) : setStyle(s.id))}
+              onClick={() => {
+                if (comparing) return toggleCompare(s.id);
+                setStyle(s.id);
+                redesignSoon();
+              }}
               className={cn(
                 "group overflow-hidden rounded-lg border bg-card text-left transition-all",
-                selected ? "border-foreground ring-1 ring-foreground" : "hover:border-foreground/40",
+                selected
+                  ? "border-foreground ring-1 ring-foreground"
+                  : "hover:border-foreground/40",
               )}
             >
               <img
@@ -200,7 +228,12 @@ function Studio() {
         })}
       </section>
 
-      <Accordion type="single" collapsible defaultValue="cabinet" className="rounded-xl border bg-card px-4">
+      <Accordion
+        type="single"
+        collapsible
+        defaultValue="cabinet"
+        className="rounded-xl border bg-card px-4"
+      >
         {CATEGORIES.map((category) => {
           const chosen = findOption(category.id, state.materials[category.id]);
           return (
@@ -208,11 +241,17 @@ function Studio() {
               <AccordionTrigger className="hover:no-underline">
                 <span className="grid flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 pr-3">
                   <span>{category.label}</span>
-                  <span className="truncate text-sm font-normal text-muted-foreground">{chosen?.name}</span>
+                  <span className="truncate text-sm font-normal text-muted-foreground">
+                    {chosen?.name}
+                  </span>
                 </span>
               </AccordionTrigger>
               <AccordionContent>
-                <div role="radiogroup" aria-label={category.label} className="grid grid-cols-3 gap-3">
+                <div
+                  role="radiogroup"
+                  aria-label={category.label}
+                  className="grid grid-cols-3 gap-3"
+                >
                   {category.options.map((option) => {
                     const selected = chosen?.id === option.id;
                     return (
@@ -221,10 +260,15 @@ function Studio() {
                         type="button"
                         role="radio"
                         aria-checked={selected}
-                        onClick={() => setMaterial(category.id, option.id)}
+                        onClick={() => {
+                          setMaterial(category.id, option.id);
+                          redesignSoon();
+                        }}
                         className={cn(
                           "relative overflow-hidden rounded-lg border bg-background text-left transition-all",
-                          selected ? "border-foreground ring-1 ring-foreground" : "hover:border-foreground/40",
+                          selected
+                            ? "border-foreground ring-1 ring-foreground"
+                            : "hover:border-foreground/40",
                         )}
                       >
                         <img
@@ -241,10 +285,14 @@ function Studio() {
                           </span>
                         )}
                         <span className="block space-y-0.5 px-2.5 py-2">
-                          <span className="block text-sm leading-snug font-medium">{option.name}</span>
+                          <span className="block text-sm leading-snug font-medium">
+                            {option.name}
+                          </span>
                           <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                             {priceImpact(option)}
-                            {option.premium && <span className="font-medium text-clay">Premium</span>}
+                            {option.premium && (
+                              <span className="font-medium text-clay">Premium</span>
+                            )}
                           </span>
                         </span>
                       </button>
@@ -261,7 +309,10 @@ function Studio() {
         <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-3">
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground">Estimated price · illustrative</p>
-            <p className="text-base font-semibold whitespace-nowrap tabular-nums sm:text-xl" data-testid="estimate-range">
+            <p
+              className="text-base font-semibold whitespace-nowrap tabular-nums sm:text-xl"
+              data-testid="estimate-range"
+            >
               {formatRange(current)}
             </p>
           </div>

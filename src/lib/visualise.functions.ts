@@ -21,5 +21,5 @@ const schema = z.object({
 
 /** Public by design (visitors have no accounts): it only accepts catalogue choices, never free text. */
 export const renderKitchen = createServerFn({ method: "POST" })
-  .inputValidator((d) => schema.parse(d))
+  .validator((d) => schema.parse(d))
   .handler(async ({ data }) => renderWithGemini(data, process.env["GOOGLE_API_KEY"]));

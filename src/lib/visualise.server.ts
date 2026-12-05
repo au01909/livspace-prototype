@@ -1,7 +1,9 @@
 import { CATEGORIES, STYLES, type Materials, type StyleId } from "./catalogue";
 
-/** Google Gemini image model used with the owner's own key (GOOGLE_API_KEY). */
-const GEMINI_IMAGE_MODEL = "gemini-2.5-flash-image";
+/** Google Gemini image model used with the owner's own key (GOOGLE_API_KEY). Override with GEMINI_IMAGE_MODEL. */
+const DEFAULT_GEMINI_IMAGE_MODEL = "gemini-2.5-flash-image";
+const geminiImageModel = () =>
+  process.env["GEMINI_IMAGE_MODEL"]?.trim() || DEFAULT_GEMINI_IMAGE_MODEL;
 
 export type RenderInput = { image: string; styleId: StyleId; materials: Materials };
 export type RenderResult =
@@ -32,7 +34,10 @@ export function buildPrompt(styleId: StyleId, materials: Materials): string | nu
   ].join(" ");
 }
 
-export async function renderWithGemini(input: RenderInput, apiKey: string | undefined): Promise<RenderResult> {
+export async function renderWithGemini(
+  input: RenderInput,
+  apiKey: string | undefined,
+): Promise<RenderResult> {
   const prompt = buildPrompt(input.styleId, input.materials);
   if (!prompt) return { ok: false, reason: "failed" };
   if (!apiKey) return { ok: false, reason: "unavailable" };
@@ -40,13 +45,18 @@ export async function renderWithGemini(input: RenderInput, apiKey: string | unde
   let res: Response;
   try {
     res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_IMAGE_MODEL}:generateContent`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${geminiImageModel()}:generateContent`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify({
           contents: [
-            { parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: input.image } }] },
+            {
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: "image/jpeg", data: input.image } },
+              ],
+            },
           ],
           generationConfig: { responseModalities: ["IMAGE"] },
         }),
