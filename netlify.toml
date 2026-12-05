@@ -1,0 +1,7 @@
+# Static build of the prototype. Netlify uses these settings over the ones in its dashboard.
+[build]
+  command = "bun run build"
+  publish = "dist/client"
+
+[build.environment]
+  NODE_VERSION = "22"
