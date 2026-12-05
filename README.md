@@ -1,24 +1,39 @@
-# Screenshot Perfect
+# Livspace Kitchen Visualiser (prototype)
 
-Implement exactly the screenshot and nothing else
+A clickable prototype for the Livspace PM case: see a kitchen redesigned in your chosen
+materials, understand the cost, book a site measurement, review the proposal and follow
+the project timeline.
 
-This project was built with [Lovable](https://lovable.dev).
+Flow: Photo → Design studio → Pricing → Confirm → Proposal → Timeline.
+All prices, packages, reviews and schedules are illustrative demo data.
 
-## Build with Lovable
+## Run locally
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/1632101e-5bcf-4629-8ba4-60cc14be1a01).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Requires Node.js 20+.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+npm install
+npm run dev        # http://localhost:5173
 ```
+
+## Build and deploy
+
+```sh
+npm run build      # static site in dist/client (index.html + _redirects)
+```
+
+Deploy `dist/client` to any static host. On Netlify, drag the folder onto
+https://app.netlify.com/drop; `_redirects` makes every page URL load the app.
+
+## Tests
+
+```sh
+npm test           # unit tests (pricing, previews, booking validation)
+npx tsc --noEmit   # type check
+```
+
+## Material previews
+
+`public/kitchen-materials/` holds 81 pre-rendered images: the sample kitchen in every
+cabinet × countertop × backsplash × handle combination, with the same layout.
+Rebuild them with `scripts/compose_materials.py` if swatches or options change.

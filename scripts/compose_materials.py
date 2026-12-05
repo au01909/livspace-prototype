@@ -1,8 +1,7 @@
 # Builds public/kitchen-materials/*.webp: the Warm wood sample kitchen re-textured with every
 # cabinet x countertop x backsplash x handle combination (81 images). Layout and lighting stay fixed.
 #
-# Usage: put kitchen-style-wood.jpg and the swatch-*.jpg images (from src/assets, downloaded from
-# their asset URLs) in <work>/imgs/, then:
+# Usage: copy kitchen-style-wood.jpg and the swatch-*.jpg images from src/assets into <work>/imgs/, then:
 #   python3 scripts/compose_materials.py <work> all public/kitchen-materials
 # Modes: masks (region overlay), preview (4 sample combos), all.
 # Requires: pip install pillow numpy

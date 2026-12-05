@@ -1,35 +1,30 @@
 // Demo catalogue. Every rate here is an ILLUSTRATIVE value, not a Livspace price.
 // Replace rates, packages and milestones with real catalogue data when available;
 // a rate of null means "not priced yet" and makes the estimate show as pending.
-import before from "@/assets/kitchen-before.jpg.asset.json";
-import modern from "@/assets/kitchen-style-modern.jpg.asset.json";
-import minimal from "@/assets/kitchen-style-minimal.jpg.asset.json";
-import wood from "@/assets/kitchen-style-wood.jpg.asset.json";
-import contemporary from "@/assets/kitchen-style-contemporary.jpg.asset.json";
-import cabWhite from "@/assets/swatch-cabinet-white.jpg.asset.json";
-import cabOak from "@/assets/swatch-cabinet-oak.jpg.asset.json";
-import cabOlive from "@/assets/swatch-cabinet-olive.jpg.asset.json";
-import ctGranite from "@/assets/swatch-counter-granite.jpg.asset.json";
-import ctQuartz from "@/assets/swatch-counter-quartz.jpg.asset.json";
-import ctMarble from "@/assets/swatch-counter-marble.jpg.asset.json";
-import spSubway from "@/assets/swatch-splash-subway.jpg.asset.json";
-import spZellige from "@/assets/swatch-splash-zellige.jpg.asset.json";
-import spSlab from "@/assets/swatch-splash-slab.jpg.asset.json";
-import hdSteel from "@/assets/swatch-handle-steel.jpg.asset.json";
-import hdBlack from "@/assets/swatch-handle-black.jpg.asset.json";
-import hdBrass from "@/assets/swatch-handle-brass.jpg.asset.json";
+import before from "@/assets/kitchen-before.jpg";
+import modern from "@/assets/kitchen-style-modern.jpg";
+import minimal from "@/assets/kitchen-style-minimal.jpg";
+import wood from "@/assets/kitchen-style-wood.jpg";
+import contemporary from "@/assets/kitchen-style-contemporary.jpg";
+import cabWhite from "@/assets/swatch-cabinet-white.jpg";
+import cabOak from "@/assets/swatch-cabinet-oak.jpg";
+import cabOlive from "@/assets/swatch-cabinet-olive.jpg";
+import ctGranite from "@/assets/swatch-counter-granite.jpg";
+import ctQuartz from "@/assets/swatch-counter-quartz.jpg";
+import ctMarble from "@/assets/swatch-counter-marble.jpg";
+import spSubway from "@/assets/swatch-splash-subway.jpg";
+import spZellige from "@/assets/swatch-splash-zellige.jpg";
+import spSlab from "@/assets/swatch-splash-slab.jpg";
+import hdSteel from "@/assets/swatch-handle-steel.jpg";
+import hdBlack from "@/assets/swatch-handle-black.jpg";
+import hdBrass from "@/assets/swatch-handle-brass.jpg";
 
-export const SAMPLE_BEFORE = before.url;
+export const SAMPLE_BEFORE = before;
 
 export type CategoryId = "cabinet" | "counter" | "splash" | "handle";
 export type Materials = Record<CategoryId, string>;
 export type BreakdownKey =
-  | "cabinets"
-  | "countertop"
-  | "backsplash"
-  | "hardware"
-  | "installation"
-  | "other";
+  "cabinets" | "countertop" | "backsplash" | "hardware" | "installation" | "other";
 
 export type MaterialOption = {
   id: string;
@@ -53,9 +48,9 @@ export const CATEGORIES: Category[] = [
     label: "Cabinet finish",
     breakdown: "cabinets",
     options: [
-      { id: "white", name: "Matte white laminate", image: cabWhite.url, rate: 0 },
-      { id: "olive", name: "Olive matte lacquer", image: cabOlive.url, rate: 38000 },
-      { id: "oak", name: "Natural oak veneer", image: cabOak.url, rate: 48000, premium: true },
+      { id: "white", name: "Matte white laminate", image: cabWhite, rate: 0 },
+      { id: "olive", name: "Olive matte lacquer", image: cabOlive, rate: 38000 },
+      { id: "oak", name: "Natural oak veneer", image: cabOak, rate: 48000, premium: true },
     ],
   },
   {
@@ -63,9 +58,9 @@ export const CATEGORIES: Category[] = [
     label: "Countertop",
     breakdown: "countertop",
     options: [
-      { id: "granite", name: "Black granite", image: ctGranite.url, rate: 0 },
-      { id: "quartz", name: "White quartz", image: ctQuartz.url, rate: 32000 },
-      { id: "marble", name: "Veined sintered stone", image: ctMarble.url, rate: 68000, premium: true },
+      { id: "granite", name: "Black granite", image: ctGranite, rate: 0 },
+      { id: "quartz", name: "White quartz", image: ctQuartz, rate: 32000 },
+      { id: "marble", name: "Veined sintered stone", image: ctMarble, rate: 68000, premium: true },
     ],
   },
   {
@@ -73,9 +68,9 @@ export const CATEGORIES: Category[] = [
     label: "Backsplash",
     breakdown: "backsplash",
     options: [
-      { id: "subway", name: "White subway tile", image: spSubway.url, rate: 0 },
-      { id: "zellige", name: "Sage handmade tile", image: spZellige.url, rate: 14000 },
-      { id: "slab", name: "Stone slab", image: spSlab.url, rate: 36000, premium: true },
+      { id: "subway", name: "White subway tile", image: spSubway, rate: 0 },
+      { id: "zellige", name: "Sage handmade tile", image: spZellige, rate: 14000 },
+      { id: "slab", name: "Stone slab", image: spSlab, rate: 36000, premium: true },
     ],
   },
   {
@@ -83,9 +78,9 @@ export const CATEGORIES: Category[] = [
     label: "Handles and fittings",
     breakdown: "hardware",
     options: [
-      { id: "steel", name: "Brushed steel bar", image: hdSteel.url, rate: 0 },
-      { id: "black", name: "Matte black profile", image: hdBlack.url, rate: 9000 },
-      { id: "brass", name: "Knurled brass bar", image: hdBrass.url, rate: 18000, premium: true },
+      { id: "steel", name: "Brushed steel bar", image: hdSteel, rate: 0 },
+      { id: "black", name: "Matte black profile", image: hdBlack, rate: 9000 },
+      { id: "brass", name: "Knurled brass bar", image: hdBrass, rate: 18000, premium: true },
     ],
   },
 ];
@@ -125,25 +120,25 @@ export const STYLES: KitchenStyle[] = [
   {
     id: "modern",
     name: "Modern",
-    image: modern.url,
+    image: modern,
     materials: { cabinet: "olive", counter: "quartz", splash: "subway", handle: "steel" },
   },
   {
     id: "minimal",
     name: "Minimal",
-    image: minimal.url,
+    image: minimal,
     materials: { cabinet: "white", counter: "quartz", splash: "subway", handle: "steel" },
   },
   {
     id: "wood",
     name: "Warm wood",
-    image: wood.url,
+    image: wood,
     materials: { cabinet: "oak", counter: "marble", splash: "slab", handle: "brass" },
   },
   {
     id: "contemporary",
     name: "Contemporary",
-    image: contemporary.url,
+    image: contemporary,
     materials: { cabinet: "oak", counter: "quartz", splash: "zellige", handle: "black" },
   },
 ];
@@ -241,7 +236,8 @@ export const MILESTONES: Milestone[] = [
   {
     title: "Site measurements verified",
     summary: "A technician measures your kitchen.",
-    detail: "Walls, plumbing and electrical points are measured so the design fits your actual space.",
+    detail:
+      "Walls, plumbing and electrical points are measured so the design fits your actual space.",
     days: 4,
   },
   {
@@ -253,7 +249,8 @@ export const MILESTONES: Milestone[] = [
   {
     title: "Materials and finishes finalised",
     summary: "Final sign-off on every finish.",
-    detail: "You confirm cabinet finish, countertop, backsplash and fittings from physical samples.",
+    detail:
+      "You confirm cabinet finish, countertop, backsplash and fittings from physical samples.",
     days: 5,
   },
   {
