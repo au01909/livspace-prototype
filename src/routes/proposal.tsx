@@ -4,7 +4,12 @@ import { useState } from "react";
 
 import { DesignSummary } from "@/components/design-summary";
 import { BackLink, DemoNote } from "@/components/site-header";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { MILESTONES, SAMPLE_TERMS, STYLES } from "@/lib/catalogue";
@@ -14,12 +19,15 @@ import { useProject } from "@/lib/project-store";
 
 export const Route = createFileRoute("/proposal")({
   head: () =>
-    pageHead("Your proposal", "See your reviewed kitchen proposal with confirmed price, scope and terms."),
+    pageHead(
+      "Your proposal",
+      "See your reviewed kitchen proposal with confirmed price, scope and terms.",
+    ),
   component: Proposal,
 });
 
 function Proposal() {
-  const { state, update, estimate, design, beforeImage } = useProject();
+  const { state, update, estimate, design, finalImage, beforeImage } = useProject();
   const [panel, setPanel] = useState<"change" | "expert" | null>(null);
   const [note, setNote] = useState("");
   const [noteError, setNoteError] = useState(false);
@@ -55,7 +63,8 @@ function Proposal() {
             Nothing here is confirmed yet.
           </p>
           <p className="text-sm">
-            Indicative estimate: <span className="font-medium tabular-nums">{formatRange(estimate)}</span>
+            Indicative estimate:{" "}
+            <span className="font-medium tabular-nums">{formatRange(estimate)}</span>
           </p>
           {state.decision === "change-requested" && state.changeNote && (
             <p className="rounded-md bg-muted px-3 py-2 text-sm">Your note: "{state.changeNote}"</p>
@@ -67,7 +76,10 @@ function Proposal() {
             No Livspace employee is connected to this prototype. Use the button below to preview the
             reviewed proposal screen with sample figures.
           </DemoNote>
-          <Button variant="outline" onClick={() => update({ review: "reviewed", decision: "none" })}>
+          <Button
+            variant="outline"
+            onClick={() => update({ review: "reviewed", decision: "none" })}
+          >
             Simulate completed review
           </Button>
         </div>
@@ -83,14 +95,14 @@ function Proposal() {
         <BackLink to="/confirm">Confirm</BackLink>
         <h1 className="text-3xl font-semibold sm:text-4xl">Your kitchen plan is ready.</h1>
         <DemoNote>
-          Simulated review with sample figures. This is not an actual Livspace quote and no employee has
-          approved it.
+          Simulated review with sample figures. This is not an actual Livspace quote and no employee
+          has approved it.
         </DemoNote>
       </div>
 
       <div className="grid gap-5 md:grid-cols-[3fr_2fr]">
         <img
-          src={design.image ?? beforeImage}
+          src={finalImage ?? beforeImage}
           alt={`Final ${style?.name ?? ""} design preview`}
           width={1536}
           height={1024}
@@ -110,7 +122,9 @@ function Proposal() {
 
       <Accordion type="multiple" className="rounded-xl border bg-card px-5">
         <AccordionItem value="scope">
-          <AccordionTrigger className="text-base hover:no-underline">Itemised scope and materials</AccordionTrigger>
+          <AccordionTrigger className="text-base hover:no-underline">
+            Itemised scope and materials
+          </AccordionTrigger>
           <AccordionContent>
             <dl className="divide-y">
               {estimate.lines.map((line) => (
@@ -126,7 +140,9 @@ function Proposal() {
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="services">
-          <AccordionTrigger className="text-base hover:no-underline">Included services and exclusions</AccordionTrigger>
+          <AccordionTrigger className="text-base hover:no-underline">
+            Included services and exclusions
+          </AccordionTrigger>
           <AccordionContent className="grid gap-5 sm:grid-cols-2">
             <div>
               <p className="mb-2 font-medium">Included</p>
@@ -149,11 +165,13 @@ function Proposal() {
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="duration">
-          <AccordionTrigger className="text-base hover:no-underline">Estimated project duration</AccordionTrigger>
+          <AccordionTrigger className="text-base hover:no-underline">
+            Estimated project duration
+          </AccordionTrigger>
           <AccordionContent className="space-y-2">
             <p>
-              About {Math.round(totalDays / 7)} weeks ({totalDays} days) from approval to handover. Dates
-              are estimates until each step is confirmed.
+              About {Math.round(totalDays / 7)} weeks ({totalDays} days) from approval to handover.
+              Dates are estimates until each step is confirmed.
             </p>
             <Link to="/timeline" className="underline underline-offset-4">
               See the step-by-step timeline
@@ -161,7 +179,9 @@ function Proposal() {
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="warranty">
-          <AccordionTrigger className="text-base hover:no-underline">Warranty details and terms</AccordionTrigger>
+          <AccordionTrigger className="text-base hover:no-underline">
+            Warranty details and terms
+          </AccordionTrigger>
           <AccordionContent>
             <ul className="space-y-1.5">
               {SAMPLE_TERMS.warranty.map((s) => (
@@ -171,7 +191,9 @@ function Proposal() {
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="payments" className="border-b-0">
-          <AccordionTrigger className="text-base hover:no-underline">Payment milestones</AccordionTrigger>
+          <AccordionTrigger className="text-base hover:no-underline">
+            Payment milestones
+          </AccordionTrigger>
           <AccordionContent>
             <dl className="divide-y">
               {SAMPLE_TERMS.payments.map((p) => (
@@ -180,7 +202,9 @@ function Proposal() {
                     {p.label} <span className="text-muted-foreground">· {p.share}%</span>
                   </dt>
                   <dd className="tabular-nums">
-                    {formatInr(estimate.total === null ? null : Math.round((estimate.total * p.share) / 100))}
+                    {formatInr(
+                      estimate.total === null ? null : Math.round((estimate.total * p.share) / 100),
+                    )}
                   </dd>
                 </div>
               ))}
@@ -194,7 +218,9 @@ function Proposal() {
           <p className="inline-flex items-center gap-2 font-medium">
             <Check className="size-5 text-success" /> Proposal approved
           </p>
-          <p className="text-muted-foreground">Next, we verify measurements on site. Here's what happens from here.</p>
+          <p className="text-muted-foreground">
+            Next, we verify measurements on site. Here's what happens from here.
+          </p>
           <Button asChild size="lg">
             <Link to="/timeline">View project timeline</Link>
           </Button>
@@ -209,10 +235,22 @@ function Proposal() {
             >
               Approve proposal
             </Button>
-            <Button size="lg" variant="outline" className="h-12" aria-expanded={panel === "change"} onClick={() => setPanel(panel === "change" ? null : "change")}>
+            <Button
+              size="lg"
+              variant="outline"
+              className="h-12"
+              aria-expanded={panel === "change"}
+              onClick={() => setPanel(panel === "change" ? null : "change")}
+            >
               <MessageSquare /> Request a change
             </Button>
-            <Button size="lg" variant="outline" className="h-12" aria-expanded={panel === "expert"} onClick={() => setPanel(panel === "expert" ? null : "expert")}>
+            <Button
+              size="lg"
+              variant="outline"
+              className="h-12"
+              aria-expanded={panel === "expert"}
+              onClick={() => setPanel(panel === "expert" ? null : "expert")}
+            >
               <Phone /> Speak to an expert
             </Button>
           </div>
@@ -223,20 +261,35 @@ function Proposal() {
               onSubmit={(e) => {
                 e.preventDefault();
                 if (note.trim().length < 3) return setNoteError(true);
-                update({ review: "pending", decision: "change-requested", changeNote: note.trim() });
+                update({
+                  review: "pending",
+                  decision: "change-requested",
+                  changeNote: note.trim(),
+                });
                 window.scrollTo({ top: 0 });
               }}
             >
               <label htmlFor="change" className="block font-medium">
                 What would you like to change?
               </label>
-              <Textarea id="change" rows={3} maxLength={500} value={note} onChange={(e) => { setNote(e.target.value); setNoteError(false); }} />
+              <Textarea
+                id="change"
+                rows={3}
+                maxLength={500}
+                value={note}
+                onChange={(e) => {
+                  setNote(e.target.value);
+                  setNoteError(false);
+                }}
+              />
               {noteError && (
                 <p role="alert" className="text-sm text-destructive">
                   Tell us briefly what to change.
                 </p>
               )}
-              <p className="text-sm text-muted-foreground">Your proposal goes back for review after a change.</p>
+              <p className="text-sm text-muted-foreground">
+                Your proposal goes back for review after a change.
+              </p>
               <Button type="submit">Send change request</Button>
             </form>
           )}
@@ -244,7 +297,9 @@ function Proposal() {
           {panel === "expert" && (
             <div className="space-y-2 rounded-xl border bg-card p-5" role="status">
               <p className="font-medium">Callback requested</p>
-              <p className="text-muted-foreground">A design expert would call you to walk through this proposal.</p>
+              <p className="text-muted-foreground">
+                A design expert would call you to walk through this proposal.
+              </p>
               <DemoNote>No call is actually scheduled from this prototype.</DemoNote>
             </div>
           )}

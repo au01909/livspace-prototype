@@ -46,7 +46,6 @@ function Studio() {
   const style = STYLES.find((s) => s.id === state.styleId) ?? STYLES[0];
   if (!style) return null;
   const customised = CATEGORIES.some((c) => style.materials[c.id] !== state.materials[c.id]);
-  const shown = STYLES.find((s) => s.id === design.shownStyleId) ?? style;
 
   function startCompare() {
     const others = STYLES.filter((s) => s.id !== state.styleId).map((s) => s.id);
@@ -130,7 +129,7 @@ function Studio() {
             <BeforeAfter
               before={beforeImage}
               after={design.image ?? beforeImage}
-              afterAlt={design.image ? `${shown.name} design concept` : "Your kitchen photo"}
+              afterAlt={design.image ? `${style.name} design concept` : "Your kitchen photo"}
               priority
             />
             <div
@@ -182,13 +181,10 @@ function Studio() {
               </>
             ) : (
               <>
-                <span className="font-medium text-foreground">
-                  {design.exact ? shown.name : `Closest sample: ${shown.name}`}
-                </span>{" "}
-                ·{" "}
-                {design.exact
-                  ? "Sample kitchen shown with your exact choices. Design concept, not a construction-ready plan."
-                  : "Sample kitchen in the finishes nearest your choices; the swatches show your exact picks. Design concept, not a construction-ready plan."}
+                <span className="font-medium text-foreground">Sample kitchen</span> ·{" "}
+                {design.upToDate
+                  ? "Shown with your selected cabinets, countertop, backsplash and handles. Design concept, not a construction-ready plan."
+                  : "You've changed materials. Press Update preview to see them."}
               </>
             )}
           </figcaption>

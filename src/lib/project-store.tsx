@@ -50,6 +50,8 @@ export type ProjectState = {
   /** AI redesigns already made this visit, keyed by photo + style + materials. */
   renders: Record<string, string>;
   lastRender: { sourceId: string; url: string } | null;
+  /** Sample mode: the materials the studio preview currently shows (changes on "Update preview"). */
+  previewMaterials: Materials;
 };
 
 export type RenderProblem = "unavailable" | "busy" | "failed";
@@ -60,32 +62,17 @@ export type Design = {
   /** false when the picture does not match the current style and materials. */
   upToDate: boolean;
   source: "ai" | "sample";
-  /** Sample mode only: true when the sample picture shows every chosen material exactly. */
-  exact: boolean;
-  /** Sample mode only: the style whose concept picture is shown. */
-  shownStyleId: StyleId;
 };
 
 /**
- * Sample concept that best matches the choices: most materials in common, ties go to the
- * selected style. Used when live redesigns are off.
+ * Sample-mode picture for a set of materials: the sample kitchen with exactly those finishes.
+ * One pre-rendered image per combination lives in public/kitchen-materials (see scripts/compose_materials.py).
  */
-export function closestSample(styleId: StyleId, materials: Materials) {
-  let best = STYLES.find((s) => s.id === styleId) ?? STYLES[0];
-  let bestScore = -1;
-  for (const s of STYLES) {
-    const score =
-      CATEGORIES.filter((c) => s.materials[c.id] === materials[c.id]).length +
-      (s.id === styleId ? 0.5 : 0);
-    if (score > bestScore) {
-      best = s;
-      bestScore = score;
-    }
-  }
-  if (!best) throw new Error("Catalogue has no styles");
-  const exact = CATEGORIES.every((c) => best.materials[c.id] === materials[c.id]);
-  return { style: best, exact };
+export function materialImage(m: Materials): string {
+  return `/kitchen-materials/${m.cabinet}-${m.counter}-${m.splash}-${m.handle}.webp`;
 }
+
+const sameMaterials = (a: Materials, b: Materials) => CATEGORIES.every((c) => a[c.id] === b[c.id]);
 
 const initial: ProjectState = {
   photos: [],
@@ -108,6 +95,12 @@ const initial: ProjectState = {
   approvedAt: null,
   renders: {},
   lastRender: null,
+  previewMaterials: STYLES[0]?.materials ?? {
+    cabinet: "white",
+    counter: "granite",
+    splash: "subway",
+    handle: "steel",
+  },
 };
 
 /** Pause after a material click before redesigning, so tapping through swatches makes one request. */
@@ -134,6 +127,8 @@ type Store = {
   beforeImage: string;
   estimate: Estimate;
   design: Design;
+  /** Picture for the final choices, for review screens (proposal, summaries). */
+  finalImage: string | null;
   /** Redesigns the current photo with the current choices. Call only from a visitor's click. */
   generate: () => void;
   /**
@@ -194,7 +189,11 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
   );
 
   const generate = useCallback(() => {
-    if (!LIVE_REDESIGN) return;
+    if (!LIVE_REDESIGN) {
+      // Sample mode: the picture for every combination is pre-rendered, so updating is instant.
+      setState((s) => ({ ...s, previewMaterials: s.materials }));
+      return;
+    }
     const snapshot = latest.current;
     const key = renderKeyOf(snapshot);
     if (snapshot.renders[key] || showsSamplePreset(snapshot)) return;
@@ -258,24 +257,21 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       !!style && CATEGORIES.every((c) => style.materials[c.id] === state.materials[c.id]);
     const exact = state.renders[renderKey];
     const stale = state.lastRender?.sourceId === sourceId ? state.lastRender.url : null;
-    const base = { exact: true, shownStyleId: state.styleId };
     let design: Design;
     if (!LIVE_REDESIGN) {
-      const closest = closestSample(state.styleId, state.materials);
       design = {
-        image: closest.style.image,
-        upToDate: true,
+        image: materialImage(state.previewMaterials),
+        upToDate: sameMaterials(state.previewMaterials, state.materials),
         source: "sample",
-        exact: closest.exact,
-        shownStyleId: closest.style.id,
       };
-    } else if (exact) design = { ...base, image: exact, upToDate: true, source: "ai" };
+    } else if (exact) design = { image: exact, upToDate: true, source: "ai" };
     else if (sourceId === "sample" && matchesPreset && style) {
-      design = { ...base, image: style.image, upToDate: true, source: "sample" };
-    } else if (stale) design = { ...base, image: stale, upToDate: false, source: "ai" };
+      design = { image: style.image, upToDate: true, source: "sample" };
+    } else if (stale) design = { image: stale, upToDate: false, source: "ai" };
     else if (sourceId === "sample") {
-      design = { ...base, image: style?.image ?? null, upToDate: false, source: "sample" };
-    } else design = { ...base, image: null, upToDate: false, source: "ai" };
+      design = { image: style?.image ?? null, upToDate: false, source: "sample" };
+    } else design = { image: null, upToDate: false, source: "ai" };
+    const finalImage = LIVE_REDESIGN ? design.image : materialImage(state.materials);
 
     const dimensions =
       state.measurement?.method === "dimensions" ? state.measurement.dimensions : null;
@@ -287,6 +283,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       selectPackage,
       beforeImage: (LIVE_REDESIGN && state.photos[0]?.url) || SAMPLE_BEFORE,
       design,
+      finalImage,
       generate,
       redesignSoon,
       rendering,
