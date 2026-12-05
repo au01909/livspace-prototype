@@ -7,6 +7,13 @@ proposal and follow the project timeline.
 > All prices, packages, reviews and schedules are **illustrative demo data**, marked
 > "Demo" in the app. Nothing is sent to Livspace and no real quote or approval is made.
 
+## Scope
+
+This prototype currently covers **the kitchen only**. The same journey (visualise the
+space in chosen materials, see the price update, book a measurement, review the proposal,
+follow the timeline) can be extended to the **entire property**: wardrobes, living room,
+bedrooms, bathrooms and more, by adding rooms and their materials to the catalogue.
+
 ## How the prototype works
 
 The journey has six steps, shown in the step bar at the top. Selections are kept as you
